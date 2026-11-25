@@ -1,0 +1,125 @@
+name: CI/CD — FastAPI Demo Web App (6-Stage DevSecOps Pipeline)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/**"
+      - "Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml"
+      - ".github/workflows/build-web-app.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/**"
+      - "Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml"
+      - ".github/workflows/build-web-app.yml"
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: phongdh262/kltn-web-app
+  WEBAPP_DIR: Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/webapp_src
+  WEBAPP_MANIFEST: Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml
+  MONITORING_CONFIG_DIR: Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/configs
+
+jobs:
+  quality-and-security-gate:
+    name: "Stages 1-5: Lint, Pytest Coverage, SAST/SCA & Manifest Gate"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Astral uv & Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install Runtime & Dev Dependencies
+        working-directory: ${{ env.WEBAPP_DIR }}
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[dev]" pyyaml
+
+      - name: "[Stage 1/6] Static Lint Check (Ruff)"
+        working-directory: ${{ env.WEBAPP_DIR }}
+        run: .venv/bin/ruff check app tests
+
+      - name: "[Stage 2/6] Unit & API Tests (Pytest + Coverage >= 85%)"
+        working-directory: ${{ env.WEBAPP_DIR }}
+        run: |
+          .venv/bin/pytest -v \
+            --cov=app.main \
+            --cov-report=term-missing \
+            --cov-fail-under=85
+
+      - name: "[Stage 3/6] Dependency Vulnerability Scan (pip-audit)"
+        working-directory: ${{ env.WEBAPP_DIR }}
+        run: .venv/bin/pip-audit --desc on
+
+      - name: "[Stage 4/6] Secret Leak Detection (Gitleaks)"
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "[Stage 5/6] Validate Kubernetes YAML & Grafana Dashboard JSON"
+        run: |
+          ${{ env.WEBAPP_DIR }}/.venv/bin/python -c "
+          import glob, json, yaml
+          yaml_files = ['${{ env.WEBAPP_MANIFEST }}'] + sorted(glob.glob('${{ env.MONITORING_CONFIG_DIR }}/*.yaml'))
+          for path in yaml_files:
+              with open(path, encoding='utf-8') as f:
+                  docs = [d for d in yaml.safe_load_all(f) if d]
+              assert docs, f'Empty YAML: {path}'
+              for d in docs:
+                  assert 'apiVersion' in d and 'kind' in d, f'Invalid K8s manifest: {path}'
+              print(f'OK YAML: {path} ({len(docs)} objects)')
+          for path in sorted(glob.glob('${{ env.MONITORING_CONFIG_DIR }}/*.json')):
+              with open(path, encoding='utf-8') as f:
+                  data = json.load(f)
+              assert 'panels' in data and len(data['panels']) > 0, f'Invalid dashboard JSON: {path}'
+              print(f'OK JSON: {path} ({len(data[\"panels\"])} panels)')
+          "
+
+  build-and-publish-image:
+    name: "Stage 6/6: Build & Push Non-Root Web App Image to GHCR"
+    needs: [quality-and-security-gate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=v1.0.0,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+
+      - name: "[Stage 6/6] Build & Push Multi-Stage Non-Root Image"
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ env.WEBAPP_DIR }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
