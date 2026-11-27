@@ -1,12 +1,16 @@
-# Hướng dẫn Triển khai Tuần 8 — Phần 1: FastAPI Web App kết nối PostgreSQL qua WireGuard
+# TRIỂN KHAI ỨNG DỤNG FASTAPI KẾT NỐI POSTGRESQL QUA WIREGUARD VÀ CI/CD 6 GIAI ĐOẠN
 
-Tài liệu mô tả quy trình triển khai ứng dụng FastAPI (`kltn-web-app`) trên 2 Worker Node (`k3s-worker-01`, `k3s-worker-02`) kết nối đọc/ghi tới PostgreSQL (`postgres-service.database.svc.cluster.local:5432`) trên Master Node (`k3s-master`) thông qua mạng riêng ảo WireGuard (`wg0`), đồng thời tách biệt hoàn toàn thông tin xác thực bằng `app-db-secret`.
+- **Ứng dụng**: `kltn-web-app` (`Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/webapp_src/`)
+- **Pipeline**: `.github/workflows/build-web-app.yml`
+- **Container Registry**: `ghcr.io/phongdh262/kltn-web-app`
+- **Namespace / Manifest GitOps**: `demo-app` (`Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml`)
+- **Endpoint HTTPS**: `https://app.phongdinh.info.vn`
 
 ---
 
-## 1. Tạo `app-db-secret` trong namespace `demo-app` trên VPS 01 (`k3s-master`)
+## 1. Tách Secret `app-db-secret` cho Namespace `demo-app`
 
-Do Kubernetes cô lập `Secret` theo từng namespace, tạo `app-db-secret` tại namespace `demo-app` với mật khẩu khớp `POSTGRES_PASSWORD` của `postgres-secret` trong namespace `database`:
+Do Kubernetes cô lập `Secret` theo từng namespace, `app-db-secret` tại namespace `demo-app` được khởi tạo trực tiếp trên **VPS 01 (`k3s-master`)** từ giá trị `POSTGRES_PASSWORD` của `postgres-secret` (`database`), không lưu mật khẩu thực tế trên Git (repo chỉ lưu mẫu `configs/app-db-secret-template.yaml`):
 
 ```bash
 kubectl create namespace demo-app --dry-run=client -o yaml | kubectl apply -f -
@@ -23,38 +27,35 @@ kubectl get secret app-db-secret -n demo-app
 
 ---
 
-## 2. Kích hoạt Pipeline CI/CD 6 giai đoạn và Xuất bản Image GHCR
+## 2. Pipeline CI/CD 6 Giai đoạn và Xuất bản Image GHCR
 
-1. Sau khi commit và push mã nguồn Tuần 8 lên nhánh `main`, kiểm tra workflow **CI/CD — FastAPI Demo Web App (6-Stage DevSecOps Pipeline)** (`.github/workflows/build-web-app.yml`) chạy xanh đủ 6 giai đoạn:
-   - Stage 1: `ruff check app tests`
-   - Stage 2: `pytest --cov=app.main --cov-fail-under=85`
-   - Stage 3: `pip-audit --desc on`
-   - Stage 4: `gitleaks`
-   - Stage 5: Kiểm tra cú pháp Kubernetes YAML & Grafana JSON
-   - Stage 6: Build & push image `ghcr.io/phongdh262/kltn-web-app:latest` (non-root `uid 10001`, cổng `8080`)
-2. Trên GitHub Packages (`ghcr.io/phongdh262/kltn-web-app`), chuyển quyền truy cập package sang **Public** để K3s kéo image không cần `imagePullSecret`.
+Workflow `.github/workflows/build-web-app.yml` kích hoạt khi có thay đổi tại `Ha_tang/cau_hinh/09_WebApp_PostgreSQL_Monitoring/**`, `Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml` hoặc tệp workflow:
+
+1. **Stage 1/6 — Static Lint Check**: `ruff check app tests` (`E, F, I, B, UP`).
+2. **Stage 2/6 — Unit & API Tests**: `pytest -v --cov=app.main --cov-fail-under=85` (13 ca kiểm thử).
+3. **Stage 3/6 — Dependency Vulnerability Scan**: `pip-audit --desc on`.
+4. **Stage 4/6 — Secret Leak Detection**: `gitleaks/gitleaks-action@v2` (`fetch-depth: 0`).
+5. **Stage 5/6 — Manifest & Dashboard Validation**: Kiểm tra cú pháp YAML (`web-app.yaml`, `configs/*.yaml`) và JSON (`kltn-sre-grafana-dashboard.json`).
+6. **Stage 6/6 — Build & Push Image**: Đóng gói Multi-stage image (`uv`, `non-root` UID/GID `10001`, cổng `8080`) đẩy lên `ghcr.io/phongdh262/kltn-web-app` (`latest`, `v1.0.0`, `sha-<short_sha>`). Package GHCR được cấu hình quyền **Public**.
+
+![Kết quả chạy GitHub Actions CI/CD 6 giai đoạn build-web-app.yml (Run #1, 5834ce0)](images/github-actions-webapp-6stages.png)
 
 ---
 
-## 3. Kiểm chứng Đồng bộ GitOps & Kết nối PostgreSQL
+## 3. Đồng bộ GitOps và Kiểm chứng Kết nối PostgreSQL qua WireGuard
 
-Trên VPS 01 (`k3s-master`), kiểm tra Argo CD (`web-app-gitops`) tự động đồng bộ manifest `Ha_tang/cau_hinh/05_ArgoCD_GitOps/manifests/web-app.yaml`:
+Argo CD (`web-app-gitops`) tự động đồng bộ 2 replica của `Deployment/web-app` phân tán trên `k3s-worker-01` và `k3s-worker-02` (`podAntiAffinity`), kết nối tới `postgres-service.database.svc.cluster.local:5432` trên `k3s-master` qua `wg0`:
 
 ```bash
-kubectl get pods -n demo-app -o wide
 kubectl rollout status deployment/web-app -n demo-app
-kubectl logs -n demo-app -l app=web-app --tail=20
-```
-
-Kiểm tra các endpoint HTTPS công khai qua Traefik Ingress:
-
-```bash
+kubectl get pods -n demo-app -o wide && kubectl get pods -n database -o wide
 curl -fsS https://app.phongdinh.info.vn/healthz
 curl -fsS https://app.phongdinh.info.vn/api/status
 curl -fsS https://app.phongdinh.info.vn/metrics | grep kltn_webapp
 ```
 
-Mở trình duyệt truy cập `https://app.phongdinh.info.vn/` và tải lại 2–3 lần để xác nhận:
-- `Server name` và `Worker Node` luân phiên giữa `k3s-worker-01` và `k3s-worker-02`.
-- `PostgreSQL (Master wg0)` hiển thị trạng thái `CONNECTED`.
-- `Total Persisted Visits` tăng liên tục và bền vững trong bảng `traffic_counter` của PostgreSQL.
+Kết quả kiểm chứng thực tế tại `https://app.phongdinh.info.vn/`:
+- Hai Pod `web-app-649f96bc65-9bhhd` (`k3s-worker-01`) và `web-app-649f96bc65-2w9hr` (`k3s-worker-02`) luân phiên phục vụ qua Traefik Ingress HTTPS.
+- Trạng thái PostgreSQL đạt `CONNECTED`, độ trễ truy vấn `32.97–36.56 ms`, bộ đếm `Total Persisted Visits` tăng liên tục (`3 → 4 → 5`) trong bảng `traffic_counter`.
+
+![Giao diện HTTPS ứng dụng FastAPI kết nối PostgreSQL qua WireGuard](images/webapp-https-postgres-connected.png)
