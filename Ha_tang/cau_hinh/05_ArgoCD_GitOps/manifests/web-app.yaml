@@ -43,6 +43,15 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         fsGroup: 10001
+      tolerations:
+        - key: "node.kubernetes.io/not-ready"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 20
+        - key: "node.kubernetes.io/unreachable"
+          operator: "Exists"
+          effect: "NoExecute"
+          tolerationSeconds: 20
       containers:
         - name: web-app
           image: ghcr.io/phongdh262/kltn-web-app:latest
