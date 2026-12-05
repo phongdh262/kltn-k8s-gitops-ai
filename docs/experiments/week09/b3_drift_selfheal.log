@@ -1,0 +1,17 @@
+[DRIFT] Timestamp UTC: 2026-12-04T07:56:06Z | ICT: 2026-12-04 14:56:06
+[DRIFT] Command: kubectl scale deployment/web-app -n demo-app --replicas=1 (expected Git state: 2)
+deployment.apps/web-app scaled
+  t=+1s | spec.replicas=1 | readyReplicas=1
+  t=+3s | spec.replicas=1 | readyReplicas=1
+  t=+6s | spec.replicas=2 | readyReplicas=1
+  t=+9s | spec.replicas=2 | readyReplicas=1
+  t=+11s | spec.replicas=2 | readyReplicas=1
+  t=+14s | spec.replicas=2 | readyReplicas=1
+  t=+16s | spec.replicas=2 | readyReplicas=1
+  t=+21s | spec.replicas=2 | readyReplicas=1
+  t=+24s | spec.replicas=2 | readyReplicas=1
+  t=+27s | spec.replicas=2 | readyReplicas=1
+  t=+29s | spec.replicas=2 | readyReplicas=1
+  t=+32s | spec.replicas=2 | readyReplicas=1
+  t=+35s | spec.replicas=2 | readyReplicas=2
+[DRIFT] Self-healed at 2026-12-04T07:56:41Z | Elapsed: 35s

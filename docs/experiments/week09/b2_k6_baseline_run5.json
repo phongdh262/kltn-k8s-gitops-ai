@@ -1,0 +1,163 @@
+{
+    "metrics": {
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 11.295,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.020965497412305925
+        },
+        "checks": {
+            "passes": 20868,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_sending": {
+            "min": 0.009,
+            "med": 0.135,
+            "max": 21.988,
+            "p(90)": 0.25,
+            "p(95)": 0.301,
+            "avg": 0.15987521564117307
+        },
+        "http_req_receiving": {
+            "max": 16.015,
+            "p(90)": 1.1325,
+            "p(95)": 1.7824999999999993,
+            "avg": 0.3605132259919497,
+            "min": 0.012,
+            "med": 0.107
+        },
+        "http_req_duration": {
+            "min": 42.068,
+            "med": 116.4245,
+            "max": 686.312,
+            "p(90)": 249.9015,
+            "p(95)": 291.3614999999999,
+            "avg": 137.31467740080498,
+            "thresholds": {
+                "p(95)<300": false
+            }
+        },
+        "data_received": {
+            "count": 10253744,
+            "rate": 56844.15439515017
+        },
+        "vus": {
+            "value": 15,
+            "min": 15,
+            "max": 15
+        },
+        "data_sent": {
+            "count": 357831,
+            "rate": 1983.7242485643276
+        },
+        "iteration_duration": {
+            "max": 936.62,
+            "p(90)": 501.073729,
+            "p(95)": 542.9746775,
+            "avg": 388.62749896607147,
+            "min": 293.781292,
+            "med": 367.4943545
+        },
+        "vus_max": {
+            "max": 15,
+            "value": 15,
+            "min": 15
+        },
+        "kltn_response_time_ms": {
+            "p(95)": 291.3614999999999,
+            "avg": 137.31467740080498,
+            "min": 42.068,
+            "med": 116.4245,
+            "max": 686.312,
+            "p(90)": 249.9015
+        },
+        "http_req_blocked": {
+            "med": 0.001,
+            "max": 109.398,
+            "p(90)": 0.002,
+            "p(95)": 0.002,
+            "avg": 0.21610652673948172,
+            "min": 0
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 40.818,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.07000057504312822
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 6956,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_waiting": {
+            "p(95)": 290.32474999999994,
+            "avg": 136.79428895917218,
+            "min": 33.466,
+            "med": 115.89699999999999,
+            "max": 685.91,
+            "p(90)": 249.31650000000002
+        },
+        "kltn_http_error_rate": {
+            "fails": 6956,
+            "passes": 0,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 6956,
+            "rate": 38.5622986074808
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 42.068,
+            "med": 116.4245,
+            "max": 686.312,
+            "p(90)": 249.9015,
+            "p(95)": 291.3614999999999,
+            "avg": 137.31467740080498
+        },
+        "iterations": {
+            "count": 6956,
+            "rate": 38.5622986074808
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "HTTP status 200": {
+                "name": "HTTP status 200",
+                "path": "::HTTP status 200",
+                "id": "cf24693e12938bb1a38d0a3228625a2b",
+                "passes": 6956,
+                "fails": 0
+            },
+            "Served by web-app pod": {
+                "name": "Served by web-app pod",
+                "path": "::Served by web-app pod",
+                "id": "8bcfc693fbe529c65875626e03fcf549",
+                "passes": 6956,
+                "fails": 0
+            },
+            "PostgreSQL CONNECTED": {
+                "name": "PostgreSQL CONNECTED",
+                "path": "::PostgreSQL CONNECTED",
+                "id": "f058130e73cacb44c545b814567778b5",
+                "passes": 6956,
+                "fails": 0
+            }
+        }
+    }
+}

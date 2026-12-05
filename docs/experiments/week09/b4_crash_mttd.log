@@ -1,0 +1,21 @@
+[CRASH] Target Pod: web-app-649f96bc65-9bhhd (Node: k3s-worker-01, Restarts before: 0)
+[CRASH] Inject Timestamp UTC: 2026-12-04T08:03:48Z | ICT: 2026-12-04 15:03:48
+[CRASH] Command: kubectl exec -n demo-app web-app-649f96bc65-9bhhd -- python -c 'import os, signal; os.kill(1, signal.SIGTERM)'
+  t=+4s | restarts=0 | ready=true
+  t=+6s | restarts=0 | ready=true
+  t=+8s | restarts=0 | ready=true
+  t=+9s | restarts=0 | ready=false
+  t=+11s | restarts=0 | ready=false
+  t=+13s | restarts=0 | ready=false
+  t=+15s | restarts=0 | ready=false
+  t=+16s | restarts=0 | ready=false
+  t=+18s | restarts=1 | ready=false
+  t=+20s | restarts=1 | ready=false
+  t=+21s | restarts=1 | ready=false
+  t=+23s | restarts=1 | ready=false
+  t=+25s | restarts=1 | ready=false
+  t=+26s | restarts=1 | ready=false
+  t=+28s | restarts=1 | ready=false
+  t=+29s | restarts=1 | ready=true
+[CRASH] Pod recovered at 2026-12-04T08:04:17Z | Pod recovery time: 29s
+[CRASH] Compare Inject Timestamp above with first Telegram alert timestamp for MTTD.
