@@ -113,7 +113,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=v1.0.0,enable={{is_default_branch}}
+            type=raw,value=v1.1.0,enable={{is_default_branch}}
             type=sha,prefix=sha-
 
       - name: "[Stage 6/6] Build & Push Multi-Stage Non-Root Image"

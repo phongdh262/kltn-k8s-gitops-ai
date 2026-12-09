@@ -9,32 +9,87 @@
       "pluginName": "Prometheus"
     }
   ],
-  "title": "KLTN - K3s GitOps, PostgreSQL & WireGuard SRE Overview",
+  "title": "KLTN - K3s GitOps & AI SRE Overview",
   "uid": "kltn-sre-overview-2026",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "refresh": "5s",
-  "time": { "from": "now-15m", "to": "now" },
+  "time": { "from": "now-30m", "to": "now" },
   "panels": [
     {
       "id": 1,
-      "title": "CPU Usage (%) across 3 VPS (WireGuard Mesh)",
-      "type": "timeseries",
+      "title": "PostgreSQL Status",
+      "type": "stat",
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
-      "targets": [
-        {
-          "expr": "100 - (avg by (instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[2m])) * 100)",
-          "legendFormat": "{{instance}}"
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "1": { "text": "UP", "color": "green" }, "0": { "text": "DOWN", "color": "red" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
         }
-      ]
+      },
+      "targets": [{ "expr": "max(pg_up)", "legendFormat": "PostgreSQL" }]
     },
     {
       "id": 2,
-      "title": "RAM Usage (%) across 3 VPS (8 GB Budget, KPI <= 70%)",
+      "title": "Web App Ready Pods",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 1 }, { "color": "green", "value": 2 }] }
+        }
+      },
+      "targets": [{ "expr": "sum(kube_pod_status_ready{namespace=\"demo-app\",condition=\"true\"})", "legendFormat": "Ready Pods" }]
+    },
+    {
+      "id": 3,
+      "title": "Peak VPS RAM (%)",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 60 }, { "color": "red", "value": 70 }] }
+        }
+      },
+      "targets": [{ "expr": "max((1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100)", "legendFormat": "Max RAM" }]
+    },
+    {
+      "id": 4,
+      "title": "Web DB Errors (5m)",
+      "type": "stat",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "targets": [{ "expr": "sum(increase(kltn_webapp_db_errors_total[5m])) or vector(0)", "legendFormat": "DB Errors" }]
+    },
+    {
+      "id": 5,
+      "title": "RAM Usage (%) across 3 VPS (KPI <= 70%)",
       "type": "timeseries",
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 70 }] }
+        }
+      },
       "targets": [
         {
           "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
@@ -43,66 +98,34 @@
       ]
     },
     {
-      "id": 3,
-      "title": "demo-app Pod Memory Working Set (MiB)",
-      "type": "timeseries",
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
-      "targets": [
-        {
-          "expr": "sum by (pod, node) (container_memory_working_set_bytes{namespace=\"demo-app\", container!=\"\"}) / 1024 / 1024",
-          "legendFormat": "{{pod}} ({{node}})"
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "title": "PostgreSQL Health (pg_up) & Active Backends",
-      "type": "timeseries",
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
-      "targets": [
-        {
-          "expr": "pg_up",
-          "legendFormat": "PostgreSQL Up ({{instance}})"
-        },
-        {
-          "expr": "pg_stat_database_numbackends{datname=\"appdb\"}",
-          "legendFormat": "Active Backends (appdb)"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "title": "Web App Request Rate (req/s) & DB Errors",
-      "type": "timeseries",
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
-      "targets": [
-        {
-          "expr": "sum by (pod, node) (rate(kltn_webapp_requests_total[1m]))",
-          "legendFormat": "RPS: {{pod}} ({{node}})"
-        },
-        {
-          "expr": "sum by (pod) (increase(kltn_webapp_db_errors_total[5m]))",
-          "legendFormat": "DB Errors (5m): {{pod}}"
-        }
-      ]
-    },
-    {
       "id": 6,
-      "title": "Web App DB Round-trip Latency (ms) & Pod Restarts",
+      "title": "Web App Request Rate (req/s) & DB Latency (ms)",
       "type": "timeseries",
       "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byRegexp", "options": "^DB Latency.*" },
+            "properties": [
+              { "id": "unit", "value": "ms" },
+              { "id": "custom.axisPlacement", "value": "right" }
+            ]
+          }
+        ]
+      },
       "targets": [
         {
-          "expr": "kltn_webapp_db_latency_ms",
-          "legendFormat": "DB Latency (ms): {{pod}} ({{node}})"
+          "expr": "sum by (node) (rate(kltn_webapp_requests_total[1m]))",
+          "legendFormat": "RPS ({{node}})"
         },
         {
-          "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"demo-app\"})",
-          "legendFormat": "Restarts: {{pod}}"
+          "expr": "avg by (node) (kltn_webapp_db_latency_ms)",
+          "legendFormat": "DB Latency ms ({{node}})"
         }
       ]
     }

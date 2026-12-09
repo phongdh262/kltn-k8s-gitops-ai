@@ -18,9 +18,10 @@ def reset_counters():
     yield
 
 
-def _mock_psycopg_conn(fetchone_result):
+def _mock_psycopg_conn(fetchone_result=None, fetchall_result=None):
     cursor = MagicMock()
     cursor.fetchone.return_value = fetchone_result
+    cursor.fetchall.return_value = fetchall_result if fetchall_result is not None else []
     conn = MagicMock()
     conn.execute.return_value = cursor
     ctx = MagicMock()
@@ -63,8 +64,9 @@ def test_healthz_reports_db_configured_false(monkeypatch):
 
 def test_healthz_reports_db_configured_true(monkeypatch):
     monkeypatch.setenv("DB_PASSWORD", "configured-pass")
-    client = TestClient(webapp.app)
-    resp = client.get("/healthz")
+    ctx, _ = _mock_psycopg_conn(None)
+    with patch("app.main.psycopg.connect", return_value=ctx), TestClient(webapp.app) as client:
+        resp = client.get("/healthz")
     assert resp.status_code == 200
     assert resp.json()["db_configured"] is True
 
@@ -178,7 +180,7 @@ def test_init_schema_success_and_failure(monkeypatch):
     with patch("app.main.psycopg.connect", return_value=ctx):
         assert webapp.init_schema() is True
         assert webapp._SCHEMA_READY is True
-        assert conn.execute.call_count == 2
+        assert conn.execute.call_count == 3
 
     webapp._SCHEMA_READY = False
     with patch("app.main.psycopg.connect", side_effect=OSError("unreachable")):
@@ -195,4 +197,90 @@ def test_lazy_schema_recovery_on_index(monkeypatch):
         resp = client.get("/")
     assert resp.status_code == 200
     assert webapp._SCHEMA_READY is True
-    assert conn.execute.call_count >= 2
+    assert conn.execute.call_count >= 3
+
+
+def test_list_notes_success(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    monkeypatch.setenv("NODE_NAME", "k3s-worker-01")
+    ts = datetime(2026, 12, 7, 14, 0, 0, tzinfo=UTC)
+    ctx, _ = _mock_psycopg_conn(
+        fetchall_result=[(1, "Check WireGuard latency", "INFO", "web-app-abc", ts)]
+    )
+    with patch("app.main.psycopg.connect", return_value=ctx):
+        client = TestClient(webapp.app)
+        resp = client.get("/api/notes")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert len(data["items"]) == 1
+    assert data["items"][0]["title"] == "Check WireGuard latency"
+    assert data["items"][0]["severity"] == "INFO"
+
+
+def test_list_notes_db_error_returns_503(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    with patch("app.main.psycopg.connect", side_effect=ConnectionError("down")):
+        client = TestClient(webapp.app)
+        resp = client.get("/api/notes")
+    assert resp.status_code == 503
+    assert "ConnectionError" in resp.json()["detail"]
+
+
+def test_create_note_success(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    monkeypatch.setenv("NODE_NAME", "k3s-worker-02")
+    ts = datetime(2026, 12, 7, 14, 5, 0, tzinfo=UTC)
+    ctx, conn = _mock_psycopg_conn(
+        fetchone_result=(5, "Scale web-app to 3", "WARNING", "web-app-xyz", ts)
+    )
+    with patch("app.main.psycopg.connect", return_value=ctx):
+        client = TestClient(webapp.app)
+        resp = client.post("/api/notes", json={"title": "  Scale   web-app to 3 ", "severity": "WARNING"})
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["id"] == 5
+    assert data["severity"] == "WARNING"
+    assert data["served_by_node"] == "k3s-worker-02"
+    assert conn.execute.called
+
+
+def test_create_note_rejects_blank_title_and_invalid_severity(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    client = TestClient(webapp.app)
+    resp_blank = client.post("/api/notes", json={"title": "   ", "severity": "INFO"})
+    resp_sev = client.post("/api/notes", json={"title": "Valid", "severity": "URGENT"})
+    assert resp_blank.status_code == 422
+    assert resp_sev.status_code == 422
+
+
+def test_create_note_fail_closed_when_password_missing(monkeypatch):
+    monkeypatch.delenv("DB_PASSWORD", raising=False)
+    client = TestClient(webapp.app)
+    resp = client.post("/api/notes", json={"title": "No secret test", "severity": "INFO"})
+    assert resp.status_code == 503
+    assert webapp.TOTAL_DB_ERRORS == 1
+
+
+def test_delete_note_success_and_not_found(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    ctx_ok, _ = _mock_psycopg_conn(fetchone_result=(5,))
+    with patch("app.main.psycopg.connect", return_value=ctx_ok):
+        client = TestClient(webapp.app)
+        resp_ok = client.delete("/api/notes/5")
+    assert resp_ok.status_code == 200
+    assert resp_ok.json()["deleted_id"] == 5
+
+    ctx_miss, _ = _mock_psycopg_conn(fetchone_result=None)
+    with patch("app.main.psycopg.connect", return_value=ctx_miss):
+        client = TestClient(webapp.app)
+        resp_miss = client.delete("/api/notes/999")
+    assert resp_miss.status_code == 404
+
+
+def test_delete_note_db_error_returns_503(monkeypatch):
+    monkeypatch.setenv("DB_PASSWORD", "test-pass")
+    with patch("app.main.psycopg.connect", side_effect=TimeoutError("timeout")):
+        client = TestClient(webapp.app)
+        resp = client.delete("/api/notes/5")
+    assert resp.status_code == 503
+    assert "TimeoutError" in resp.json()["detail"]
