@@ -1,0 +1,104 @@
+{
+  "timestamp_ict": "2026-12-09 19:24:28 +0700",
+  "total": 6,
+  "correct": 6,
+  "accuracy_pct": 100.0,
+  "avg_s": 1.358,
+  "p95_s": 1.429,
+  "records": [
+    {
+      "id": "INC-01",
+      "name": "Sai mật khẩu cơ sở dữ liệu PostgreSQL",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "CRITICAL",
+      "proposal_action": "rollout_restart",
+      "matched_keywords": [
+        "mật khẩu",
+        "xác thực"
+      ],
+      "matched": true,
+      "latency_s": 1.353,
+      "analysis_preview": "- **Trạng thái:** Pod web-app đang chạy ổn định nhưng ghi log lỗi psycopg.OperationalError: connection failed do lỗi xác thực mật khẩu database.\n- **Nguyên nhân:** Sai thông tin xác thực (mật khẩu) của người dùng \"appuser\" trong chuỗi kết nối cơ sở dữ liệu của ứng dụng.\n- **Xử lý:** Kiểm tra và cập nhật lại Secret chứa biến môi trường kết nối DB, sau đó thực hiện lệnh rollout_restart để áp dụng."
+    },
+    {
+      "id": "INC-02",
+      "name": "Sai tên hoặc tag container image (ImagePullBackOff)",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "CRITICAL",
+      "proposal_action": "gitops_image",
+      "matched_keywords": [
+        "image",
+        "imagepullbackoff",
+        "ghcr",
+        "tag"
+      ],
+      "matched": true,
+      "latency_s": 1.375,
+      "analysis_preview": "- **Trạng thái:** Pod web-app-8f99c1a2-x9k2p gặp lỗi ImagePullBackOff, dừng ở trạng thái 0/1 Ready do không thể tải image.\n- **Nguyên nhân:** Tag image \"v9.9.9\" không tồn tại trên registry ghcr.io/phongdh262/kltn-web-app (lỗi manifest unknown).\n- **Xử lý:** Cập nhật lại tag image hợp lệ trong mã nguồn GitOps để Argo CD tự động đồng bộ hóa."
+    },
+    {
+      "id": "INC-03",
+      "name": "Thiếu Secret app-db-secret (CreateContainerConfigError)",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "CRITICAL",
+      "proposal_action": "argocd_sync",
+      "matched_keywords": [
+        "secret",
+        "app-db-secret",
+        "createcontainerconfigerror",
+        "thiếu"
+      ],
+      "matched": true,
+      "latency_s": 1.425,
+      "analysis_preview": "- **Trạng thái:** Pod `web-app-649f96bc65-q1w2e` ở trạng thái `CreateContainerConfigError` và chưa đạt trạng thái Ready (0/2 Ready).\n- **Nguyên nhân:** Thiếu Secret `app-db-secret` trong namespace `demo-app`, khiến container không thể khởi tạo cấu hình môi trường.\n- **Xử lý:** Kiểm tra cấu hình khai báo Secret trong mã nguồn GitOps hoặc tạo thủ công, sau đó thực hiện `argocd_sync` để đồng bộ lại t"
+    },
+    {
+      "id": "INC-04",
+      "name": "Dừng tiến trình chính trong Pod (Container Crash / Restart)",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "WARNING",
+      "proposal_action": "rollout_restart",
+      "matched_keywords": [
+        "khởi động lại",
+        "probe",
+        "dừng"
+      ],
+      "matched": true,
+      "latency_s": 1.239,
+      "analysis_preview": "- **Trạng thái:** Pod web-app-649f96bc65-9bhhd trên k3s-worker-01 đang ở trạng thái 0/1 Ready với 1 lần khởi động lại do lỗi Readiness probe kết nối bị từ chối.\n- **Nguyên nhân:** Ứng dụng tự động tắt (Shutting down) dẫn đến tiến trình chính dừng đột ngột, làm lỡ nhịp kiểm tra sức khỏe của Kubernetes.\n- **Xử lý:** Theo dõi log thời gian thực của Pod để xác định tín hiệu dừng và thực hiện khởi động"
+    },
+    {
+      "id": "INC-05",
+      "name": "Sai lệch cấu hình Git (Configuration Drift / OutOfSync)",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "WARNING",
+      "proposal_action": "argocd_sync",
+      "matched_keywords": [
+        "outofsync",
+        "replicas",
+        "argo cd",
+        "git"
+      ],
+      "matched": true,
+      "latency_s": 1.429,
+      "analysis_preview": "- **Trạng thái:** Ứng dụng web-app-gitops ở trạng thái OutOfSync do Git khai báo 2 replicas nhưng thực tế cụm chỉ chạy 1 replica.\n- **Nguyên nhân:** Lệch cấu hình giữa kho lưu trữ Git và trạng thái thực tế trên cụm K3s, có thể do thao tác scale thủ công ngoài GitOps.\n- **Xử lý:** Kích hoạt đồng bộ Argo CD để áp đặt trạng thái từ Git."
+    },
+    {
+      "id": "INC-06",
+      "name": "Ngắt kết nối Worker Node (Node NotReady)",
+      "provider_used": "Gemini (gemini-flash-lite-latest)",
+      "severity": "CRITICAL",
+      "proposal_action": "none",
+      "matched_keywords": [
+        "notready",
+        "k3s-worker-02",
+        "node",
+        "mất kết nối",
+        "worker"
+      ],
+      "matched": true,
+      "latency_s": 1.326,
+      "analysis_preview": "- **Trạng thái:** Nút k3s-worker-02 chuyển sang trạng thái NotReady, làm gián đoạn cụm giám sát và Pod web-app đang chạy trên đó.\n- **Nguyên nhân:** Mất kết nối tới Kubelet trên node k3s-worker-02 hoặc sự cố hạ tầng mạng WireGuard Mesh.\n- **Xử lý:** Kiểm tra dịch vụ k3s-agent trên k3s-worker-02 bằng lệnh `systemctl status k3s-agent` và kiểm tra log kernel."
+    }
+  ]
+}

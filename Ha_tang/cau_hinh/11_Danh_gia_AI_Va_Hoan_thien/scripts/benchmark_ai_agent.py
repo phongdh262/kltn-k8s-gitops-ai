@@ -10,12 +10,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-# Support running inside chatops-agent pod (/app) or from repo root
-REPO_AGENT_SRC = Path(__file__).resolve().parents[2] / "06_AI_ChatOps" / "agent_src"
+# Support running inside chatops-agent pod (/app, including via stdin) or from repo root
 if (Path("/app") / "app" / "llm_engine.py").exists():
     sys.path.insert(0, "/app")
-elif REPO_AGENT_SRC.exists():
-    sys.path.insert(0, str(REPO_AGENT_SRC))
+elif "__file__" in globals() and Path(__file__).name != "<stdin>":
+    resolved_parents = Path(__file__).resolve().parents
+    if len(resolved_parents) > 2:
+        repo_agent_src = resolved_parents[2] / "06_AI_ChatOps" / "agent_src"
+        if repo_agent_src.exists():
+            sys.path.insert(0, str(repo_agent_src))
 
 from app.llm_engine import classify_intent, run_sre_reasoning
 from app.security import evaluate_deterministic_guardrail, redact_sensitive_text

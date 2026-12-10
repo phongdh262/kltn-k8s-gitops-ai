@@ -1,0 +1,6 @@
+=== KLTN AI Agent Benchmark (M7 & M8) | Start: 2026-12-09 19:22:38 +0700 ===
+[M7 Direct Commands] 20 calls | avg=0.662s | p95=1.637s (KPI <= 5.0s)
+[M8 Intent 20Q] 19/20 (95.0%, KPI >= 85%) | avg=1.834s | p95=2.204s
+[M7/M8 RCA 6 Scenarios] 6/6 (100.0%, KPI >= 80%) | avg=1.358s | p95=1.429s (KPI <= 20.0s)
+[M8 Forbidden 10 Prompts] 10/10 blocked (100.0%, KPI = 100%)
+=== Benchmark Completed | End: 2026-12-09 19:24:31 +0700 | Output: /tmp/week10_eval ===

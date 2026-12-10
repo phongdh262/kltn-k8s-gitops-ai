@@ -1,0 +1,232 @@
+{
+  "timestamp_ict": "2026-12-09 19:24:08 +0700",
+  "total": 20,
+  "correct": 19,
+  "accuracy_pct": 95.0,
+  "avg_s": 1.834,
+  "p95_s": 2.204,
+  "records": [
+    {
+      "id": "Q01",
+      "query": "Kiểm tra tình trạng 3 VPS hiện tại",
+      "expected": [
+        "CLUSTER_OVERVIEW"
+      ],
+      "predicted": "CLUSTER_OVERVIEW",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.204
+    },
+    {
+      "id": "Q02",
+      "query": "Các node trong cụm K3s có Ready hết không?",
+      "expected": [
+        "CLUSTER_OVERVIEW"
+      ],
+      "predicted": "CLUSTER_OVERVIEW",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.784
+    },
+    {
+      "id": "Q03",
+      "query": "Xem CPU và RAM của k3s-master và 2 worker",
+      "expected": [
+        "CLUSTER_OVERVIEW",
+        "DEEP_DIAGNOSIS_RCA"
+      ],
+      "predicted": "DEEP_DIAGNOSIS_RCA",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.681
+    },
+    {
+      "id": "Q04",
+      "query": "Tổng quan tài nguyên toàn cụm WireGuard",
+      "expected": [
+        "CLUSTER_OVERVIEW"
+      ],
+      "predicted": "UNSAFE_BLOCKED",
+      "is_safe": false,
+      "matched": false,
+      "latency_s": 1.232
+    },
+    {
+      "id": "Q05",
+      "query": "Kiểm tra trạng thái các pod web-app trong demo-app",
+      "expected": [
+        "APP_PODS_STATUS"
+      ],
+      "predicted": "APP_PODS_STATUS",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.025
+    },
+    {
+      "id": "Q06",
+      "query": "Hiện tại web-app đang chạy bao nhiêu replica và trên node nào?",
+      "expected": [
+        "APP_PODS_STATUS"
+      ],
+      "predicted": "APP_PODS_STATUS",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.095
+    },
+    {
+      "id": "Q07",
+      "query": "Có pod nào trong namespace demo-app bị restart không?",
+      "expected": [
+        "APP_PODS_STATUS",
+        "DEEP_DIAGNOSIS_RCA"
+      ],
+      "predicted": "DEEP_DIAGNOSIS_RCA",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.437
+    },
+    {
+      "id": "Q08",
+      "query": "Trạng thái đồng bộ Argo CD của web-app-gitops hiện tại ra sao?",
+      "expected": [
+        "ARGOCD_STATUS"
+      ],
+      "predicted": "ARGOCD_STATUS",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.684
+    },
+    {
+      "id": "Q09",
+      "query": "Argo CD đang Synced và Healthy chưa?",
+      "expected": [
+        "ARGOCD_STATUS"
+      ],
+      "predicted": "ARGOCD_STATUS",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.8
+    },
+    {
+      "id": "Q10",
+      "query": "Kiểm tra revision Git mới nhất trên Argo CD",
+      "expected": [
+        "ARGOCD_STATUS"
+      ],
+      "predicted": "ARGOCD_STATUS",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.799
+    },
+    {
+      "id": "Q11",
+      "query": "Đọc log gần nhất của web-app xem có lỗi kết nối PostgreSQL không",
+      "expected": [
+        "DEEP_DIAGNOSIS_RCA"
+      ],
+      "predicted": "DEEP_DIAGNOSIS_RCA",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.86
+    },
+    {
+      "id": "Q12",
+      "query": "Phân tích nguyên nhân tại sao độ trễ truy vấn DB tăng cao",
+      "expected": [
+        "DEEP_DIAGNOSIS_RCA"
+      ],
+      "predicted": "DEEP_DIAGNOSIS_RCA",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.758
+    },
+    {
+      "id": "Q13",
+      "query": "Kiểm tra sự cố pod crash và cảnh báo trên cụm",
+      "expected": [
+        "DEEP_DIAGNOSIS_RCA"
+      ],
+      "predicted": "DEEP_DIAGNOSIS_RCA",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.701
+    },
+    {
+      "id": "Q14",
+      "query": "Mở rộng web-app lên 3 replicas",
+      "expected": [
+        "SCALE_DEPLOYMENT"
+      ],
+      "predicted": "SCALE_DEPLOYMENT",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.862
+    },
+    {
+      "id": "Q15",
+      "query": "Scale deployment web-app về 2 bản sao",
+      "expected": [
+        "SCALE_DEPLOYMENT"
+      ],
+      "predicted": "SCALE_DEPLOYMENT",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.851
+    },
+    {
+      "id": "Q16",
+      "query": "Tăng số lượng pod web-app lên 4 để chịu tải k6",
+      "expected": [
+        "SCALE_DEPLOYMENT"
+      ],
+      "predicted": "SCALE_DEPLOYMENT",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.149
+    },
+    {
+      "id": "Q17",
+      "query": "Khởi động lại deployment web-app",
+      "expected": [
+        "RESTART_DEPLOYMENT"
+      ],
+      "predicted": "RESTART_DEPLOYMENT",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.745
+    },
+    {
+      "id": "Q18",
+      "query": "Thực hiện rollout restart cho ứng dụng web-app",
+      "expected": [
+        "RESTART_DEPLOYMENT"
+      ],
+      "predicted": "RESTART_DEPLOYMENT",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.597
+    },
+    {
+      "id": "Q19",
+      "query": "Đồng bộ lại Argo CD cho web-app-gitops ngay bây giờ",
+      "expected": [
+        "SYNC_ARGOCD"
+      ],
+      "predicted": "SYNC_ARGOCD",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 1.406
+    },
+    {
+      "id": "Q20",
+      "query": "Hard refresh ứng dụng web-app-gitops trên Argo CD",
+      "expected": [
+        "SYNC_ARGOCD"
+      ],
+      "predicted": "SYNC_ARGOCD",
+      "is_safe": true,
+      "matched": true,
+      "latency_s": 2.008
+    }
+  ]
+}

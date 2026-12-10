@@ -1,0 +1,149 @@
+{
+  "timestamp_ict": "2026-12-09 19:22:51 +0700",
+  "total_calls": 20,
+  "avg_s": 0.662,
+  "p95_s": 1.637,
+  "max_s": 2.821,
+  "records": [
+    {
+      "round": 1,
+      "command": "get_cluster_overview",
+      "latency_s": 0.978,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 1,
+      "command": "inspect_app_pods",
+      "latency_s": 2.821,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 1,
+      "command": "query_sli_metrics",
+      "latency_s": 0.486,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 1,
+      "command": "get_argocd_app_status",
+      "latency_s": 0.014,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 2,
+      "command": "get_cluster_overview",
+      "latency_s": 0.475,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 2,
+      "command": "inspect_app_pods",
+      "latency_s": 1.01,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 2,
+      "command": "query_sli_metrics",
+      "latency_s": 0.499,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 2,
+      "command": "get_argocd_app_status",
+      "latency_s": 0.008,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 3,
+      "command": "get_cluster_overview",
+      "latency_s": 0.476,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 3,
+      "command": "inspect_app_pods",
+      "latency_s": 0.915,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 3,
+      "command": "query_sli_metrics",
+      "latency_s": 0.6,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 3,
+      "command": "get_argocd_app_status",
+      "latency_s": 0.011,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 4,
+      "command": "get_cluster_overview",
+      "latency_s": 0.497,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 4,
+      "command": "inspect_app_pods",
+      "latency_s": 0.995,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 4,
+      "command": "query_sli_metrics",
+      "latency_s": 0.61,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 4,
+      "command": "get_argocd_app_status",
+      "latency_s": 0.012,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 5,
+      "command": "get_cluster_overview",
+      "latency_s": 0.375,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 5,
+      "command": "inspect_app_pods",
+      "latency_s": 1.637,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 5,
+      "command": "query_sli_metrics",
+      "latency_s": 0.813,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "round": 5,
+      "command": "get_argocd_app_status",
+      "latency_s": 0.014,
+      "ok": true,
+      "error": ""
+    }
+  ]
+}
