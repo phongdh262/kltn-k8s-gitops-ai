@@ -13,3 +13,7 @@ Rubric_Do_An_Mon_Hoc_CNPM_v2.docx.md
 *.secret.local.yaml
 __pycache__/
 .venv/
+*.zip
+TiengViet/
+TiengViet 2/
+File_BaoCao/
