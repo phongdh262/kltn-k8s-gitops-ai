@@ -62,6 +62,6 @@
 ---
 
 ## 5. Kế hoạch Tuần 12
-1. Tham gia kiểm tra đạo văn vào ngày.
+1. Tham gia kiểm tra đạo văn.
 2. Hoàn tất ký số biểu mẫu với GVHD và hoàn thiện báo cáo.
 3. Chuẩn bị slide trình chiếu và kịch bản demo.
