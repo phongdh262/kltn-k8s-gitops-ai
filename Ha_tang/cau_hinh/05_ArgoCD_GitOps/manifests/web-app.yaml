@@ -11,7 +11,7 @@ metadata:
   labels:
     app: web-app
 spec:
-  replicas: 2
+  replicas: 4
   selector:
     matchLabels:
       app: web-app
